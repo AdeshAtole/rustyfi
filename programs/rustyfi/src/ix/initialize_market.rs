@@ -16,7 +16,8 @@ pub struct InitializeParams {
 pub struct InitializeMarket<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
-    pub authority: UncheckedAccount<'info>,
+    /// CHECK: Authority must be a signer to prevent front-running and unauthorized market creation.
+    pub authority: Signer<'info>,
 
     #[account(
         init,
@@ -57,6 +58,9 @@ pub struct InitializeMarket<'info> {
 
 pub fn initialize_market(ctx: Context<InitializeMarket>, params: InitializeParams) -> Result<()> {
     require!(params.fee_bps <= 10_000, ErrorCode::InvalidFeeBps);
+    require!(params.tick_size > 0, ErrorCode::InvalidTickSize);
+    require!(params.lot_size > 0, ErrorCode::InvalidLotSize);
+    require!(ctx.accounts.base_mint.key() != ctx.accounts.quote_mint.key(), ErrorCode::SameTokenPair);
 
     let bumps = MarketBumps {
         market: ctx.bumps.market,
@@ -95,4 +99,10 @@ pub fn initialize_market(ctx: Context<InitializeMarket>, params: InitializeParam
 pub enum ErrorCode {
     #[msg("Fee basis points must be <= 10000")]
     InvalidFeeBps,
+    #[msg("Tick size must be greater than 0")]
+    InvalidTickSize,
+    #[msg("Lot size must be greater than 0")]
+    InvalidLotSize,
+    #[msg("Base and quote mints must be different tokens")]
+    SameTokenPair,
 }
