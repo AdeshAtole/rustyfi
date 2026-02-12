@@ -5,7 +5,7 @@ pub mod events;
 pub mod ix;
 
 // Re-export types so the #[program] fn signature can see them
-pub use ix::{InitializeMarket, InitializeParams};
+pub use ix::{InitializeMarket, InitializeParams, CloseMarket};
 
 declare_id!("62rXFy9Cp9V773CeajjBHims3mDveDynF4UDHJqDY1F5");
 
@@ -18,5 +18,9 @@ pub mod rustyfi {
         params: InitializeParams,
     ) -> Result<()> {
         ix::initialize_market::initialize_market(ctx, params)
+    }
+
+    pub fn close_market(ctx: Context<CloseMarket>) -> Result<()> {
+        ix::close_market::close_market(ctx)
     }
 }

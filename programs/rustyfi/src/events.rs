@@ -12,3 +12,9 @@ pub struct MarketInitialized {
     pub tick_size: i64,
     pub lot_size: u64,
 }
+
+#[event]
+pub struct MarketClosed {
+    pub market: Pubkey,
+    pub authority: Pubkey,
+}

@@ -16,6 +16,10 @@ pub struct InitializeParams {
 pub struct InitializeMarket<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
+    /// CHECK: This account is only used to derive the market PDA seed and stored as the market
+    /// authority. It is not written to or trusted for any privileged operation in this instruction.
+    /// A signer constraint should ideally be added (see separate finding), but at minimum this
+    /// CHECK comment documents why an UncheckedAccount is used here.
     pub authority: UncheckedAccount<'info>,
 
     #[account(
